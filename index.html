@@ -655,11 +655,8 @@ h1{font-size:14.7vw;top:70%}
 
 #studioCover{background:#03050a}
 #studioFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#studioLoad{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#03050a;color:#f8faff;pointer-events:none;transition:opacity .23s ease}
-#studioLoad>div:first-child{display:flex;align-items:flex-start;font:400 clamp(40px,4.4vw,78px)/1 system-ui,sans-serif;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
-#studioLoad sup{font-size:.34em;line-height:1;margin:.35em 0 0 .27em;color:#83aaff;letter-spacing:-.025em}
-#loadRail{width:clamp(112px,10vw,176px);height:2px;overflow:hidden;background:#ffffff23;border-radius:1px}
-#loadRail:before{content:'';display:block;background:#588aff;height:100%;transform-origin:left;transform:scaleX(var(--loaded,0));transition:transform .10s linear}
+#studioLoad{position:absolute;inset:0;display:grid;place-items:end;background:#000;color:#fff;pointer-events:none;transition:opacity .23s ease}
+#studioLoad>div{margin-right:max(var(--x),calc(env(safe-area-inset-right,0px) + 16px));margin-bottom:max(var(--y),calc(env(safe-area-inset-bottom,0px) + 16px));font:400 clamp(12px,1vw,15px)/1.2 system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #studioCover.ready #studioLoad{opacity:0}
 #studioCover.held #studioLoad{display:none}
 @media(prefers-reduced-motion:reduce){#studioLoad{display:none}}
@@ -1400,8 +1397,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section id="studioCover" aria-label="Kadhaigal visual identity concepts, presented by Slarity">
  <video id="studioFilm" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
  <div id="studioLoad" role="progressbar" aria-label="Loading Slarity film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-  <div><span id="loadNumber">0</span><sup>%</sup></div>
-  <div id="loadRail"></div>
+  <div><span id="loadNumber">0</span>%</div>
  </div>
  <div id="studioWhite">
   <svg id="studioLogo" role="img" aria-label="Slarity®" viewBox="0 0 335 80">
@@ -2464,7 +2460,6 @@ function showProgress(value){
  if(loadNumber.textContent===percent)return
  loadNumber.textContent=percent
  loader.setAttribute('aria-valuenow',percent)
- loader.style.setProperty('--loaded',percent/100)
 }
 function sizeSignature(){
  const w=cover.clientWidth,h=cover.clientHeight
