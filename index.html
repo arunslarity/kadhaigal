@@ -100,7 +100,15 @@ h1 em{font-style:normal;color:var(--gold)}
 #beam{position:absolute;width:80%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);top:39.8%;left:10%;box-shadow:0 0 16px #ffd983}
 @media(max-aspect-ratio:4/5){
 :root{--x:6vw;--y:4.8svh}
-#opening img{object-position:78% center}
+#opening{isolation:isolate}
+#opening img{object-position:78% center;animation:none}
+#opening:after{display:none}
+#opening h1 span{animation:none}
+#opening h1 div{overflow:visible;margin:0;padding:0}
+#opening h1{top:calc(var(--introHeight,100svh)*.7);will-change:transform,opacity}
+#opening #camera{height:max(100%,100lvh);transform-origin:50% 42%}
+#opening #clock{font-variant-numeric:tabular-nums}
+#opening #clock span{width:11ch;text-align:right}
 #opening .scrim{background:linear-gradient(#0d050577,transparent 25%,transparent 40%,#130701d9 83%,#130701ed)}
 #brand{width:30vw}#edition{height:5vw;font-size:9px}
 h1{font-size:14.7vw;top:70%}
@@ -1530,14 +1538,17 @@ contactSheet({
 $('.tile.poster').style.setProperty('--repeat','url("'+media.mark+'")')
 // The first frame must be ready even if the visitor skips the studio film.
 const galleryPhotos=all('[data-img]')
-const firstStill=$('#camera img')
+const firstStill=$('#camera img'),deskStill=$('#inkDesk img')
 firstStill.src=media[firstStill.dataset.img]
+// Queue the first transition before any of the gallery images.
+deskStill.fetchPriority='low'
+deskStill.src=media[deskStill.dataset.img]
 let galleryStarted=false
 function loadGallery(){
  if(galleryStarted)return
  galleryStarted=true
  for(const img of galleryPhotos){
-  if(img===firstStill)continue
+  if(img===firstStill||img===deskStill)continue
   img.decoding='async'
   img.src=media[img.dataset.img]
  }
@@ -1552,12 +1563,22 @@ function f(a,b){let p=clamp((t-a)/(b-a));return p*p*(3-2*p)}
 function scene(id,a,b){const active=t>=a&&t<b;prop(id,'visibility',active?'visible':'hidden');return active}
 function opening(){
  const p=f(.02,1.06)
- move('#camera','scale('+(1+.185*p)+')')
- headlines.forEach((e,i)=>{let q=f(.02+.07*i,.72+.07*i);move(e,'translateY('+(-92*q)+'%)');fade(e,1-q)})
+ if(portrait){
+  // One scroll-controlled title and one opaque photograph. Avoid clipping
+  // individually moving text layers across a changing phone viewport.
+  const q=f(.045,.48)
+  move('#camera','scale('+(1+.09*p)+')')
+  move('#opening h1','translate3d(0,'+(-50-18*q)+'%,0)')
+  fade('#opening h1',1-q)
+  fade('#opening',1-f(.30,.685))
+ }else{
+  move('#camera','scale('+(1+.185*p)+')')
+  headlines.forEach((e,i)=>{let q=f(.02+.07*i,.72+.07*i);move(e,'translateY('+(-92*q)+'%)');fade(e,1-q)})
+  clip('#opening',(50*p)+'% 0')
+ }
  for(let el of ['#brand','#edition','#cue','#clock'])fade(el,1-f(0,.55))
  const time=Math.floor(t*24*7)
  $('#clock span').textContent='00:00:0'+Math.floor(time/24)+':'+String(time%24).padStart(2,'0')
- clip('#opening',(50*p)+'% 0')
 }
 function identity(){
  const write=f(.69,1.4),lift=f(1.98,2.56),join=f(3,3.72)
@@ -2594,8 +2615,7 @@ function setIndex(open,restoreFocus=false){
 function goToChapter(i,preview=false){
  setIndex(false,!preview)
  const point=i===0?coverLength:coverLength+chapterStops[i-1]+(i-1)*intervalLength+(preview?intervalLength+1.3:1.4)
- const distance=document.documentElement.scrollHeight-2*innerHeight
- const y=innerHeight+distance*(point-coverLength)/(totalTime-coverLength)
+ const y=coverDistance+scrollRange()*(point-coverLength)/(totalTime-coverLength)
  window.scrollTo({top:Math.round(y),behavior:'instant'})
  position=target()
  t=sequenceTime(position)
@@ -2660,7 +2680,7 @@ function closingFrame(){
 function goToEnd(){
  // Deep links to the closing note must stop before the optional replay.
  const y=document.documentElement.scrollHeight-innerHeight
- const extra=(y-innerHeight)*(endTime-thanksTime)/(totalTime-coverLength)
+ const extra=scrollRange()*(endTime-thanksTime)/(totalTime-coverLength)
  window.scrollTo({top:Math.round(y-extra),behavior:'instant'})
  position=target()
  t=sequenceTime(position)
@@ -2740,9 +2760,22 @@ function encoreFrame(){
  if(p===1)playEncore()
 }
 
-let raf=0,last=0,position=0
+// A phone's toolbar changes innerHeight even during a single swipe. Keep
+// the first scroll boundary fixed until the layout itself is remeasured.
+let raf=0,last=0,position=0,coverDistance
+function scrollRange(){return document.documentElement.scrollHeight-innerHeight-coverDistance}
 function measure(){
+ const previousPortrait=portrait
  portrait=matchMedia('(max-aspect-ratio:4/5)').matches
+ coverDistance=innerHeight
+ document.documentElement.style.setProperty('--introHeight',coverDistance+'px')
+ if(previousPortrait!==portrait){
+  for(const el of [$('#opening'),$('#opening h1'),...headlines]){
+   el.style.removeProperty('clip-path')
+   el.style.removeProperty('transform')
+   el.style.removeProperty('opacity')
+  }
+ }
  document.body.style.height=innerHeight*(2+(totalTime-coverLength)*(portrait?1.10:1.12))+'px'
  unit=Math.max(innerWidth/13,innerHeight/15)
  $('#pattern').style.setProperty('--u',unit+'px')
@@ -2760,8 +2793,7 @@ function measure(){
  }
 }
 function target(){
- const beyond=document.documentElement.scrollHeight-2*innerHeight
- let v=scrollY<=innerHeight?coverLength*clamp(scrollY/innerHeight):coverLength+(totalTime-coverLength)*clamp((scrollY-innerHeight)/beyond)
+ let v=scrollY<=coverDistance?coverLength*clamp(scrollY/coverDistance):coverLength+(totalTime-coverLength)*clamp((scrollY-coverDistance)/scrollRange())
  if(!reduced)return v
  const stills=[0,1.31,1.88,2.98,3.95,5.56,7.68,9.2,10.27,10.98,12.18,13.75,15.25,16.5,17.6,18.87,20.76,22.22,23.44,25.12,26.23,27.42,29.43,30.89,31.88,32.55,33.76,35.08,36.58,37.8,39.91,41.11,42.28,43.08,43.97,44.6,45.12,46.14,47.13,49.23,50.79,51.74,52.39,53.54,54.93,56.56,57.94,60.5,61.79,63.32,64.59,66.15,67.47,68.62,69.83,71.08,72.13,73.55,75.06,76.51,77.94,79.31,81.7,83.17,84.89,86.77,88.12,89.35,91.68,93.12,94.53,96.13,97.72,99.58,101.87,103.29,104.50,105.68,107.67,108.99,110.21,112.44,113.86,115.19,116.72,118.41,120.09,closingStart,endTime]
  const points=[0,...stills.map(s=>s+coverLength+intervalLength*chapterStops.filter(n=>n<s).length),...chapterStops.map((n,i)=>n+coverLength+intervalLength*i+1.4)]
@@ -2778,7 +2810,7 @@ function tick(now){
 function request(){if(!raf){last=performance.now()-12;raf=requestAnimationFrame(tick)}}
 addEventListener('scroll',request,{passive:true})
 let width=innerWidth
-addEventListener('resize',()=>{if(width===innerWidth&&portrait&&'ontouchstart' in window)return;width=innerWidth;measure();request()})
+addEventListener('resize',()=>{if(width===innerWidth&&portrait&&('ontouchstart' in window||navigator.maxTouchPoints>0)){request();return}width=innerWidth;measure();request()})
 measure();position=target();t=sequenceTime(position);cardFrames(position);render()
 if(location.hash==='#thanks')goToEnd()
 if(/^#concept-0[1-6]$/.test(location.hash))goToChapter(+location.hash.slice(-1)-1,true)
