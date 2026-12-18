@@ -853,6 +853,26 @@ h1{font-size:14.7vw;top:70%}
  #conversation .line3{top:39%}
  #conversation .line3+.line3{top:60%}
 }
+
+/* One quiet directional cue. The surrounding touch target stays transparent. */
+.continue,#cue,#more,#onward,#onward4,#onward5,#onward6,#encoreCue{display:none}
+#scrollCue{
+ appearance:none;position:absolute;bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 7px));
+ left:50%;margin-left:-22px;width:44px;height:44px;padding:0;border:0;
+ background:none;color:white;mix-blend-mode:difference;z-index:8;
+ opacity:.72;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:opacity .36s ease;
+}
+#scrollCue svg{width:14px;height:16px;margin:auto}
+#scrollCue:focus-visible{outline:1px solid currentColor;outline-offset:-5px;border-radius:50%;opacity:1}
+#scrollCue.inMotion:not(:focus-visible){opacity:0;pointer-events:none;transition-duration:.12s}
+#scrollCue.besideSignature{left:auto;margin-left:0;right:var(--x)}
+@media(hover:hover){#scrollCue:hover{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #scrollCue:not(.inMotion) svg{animation:hintDown 1.2s cubic-bezier(.45,0,.3,1) .38s 1}
+ @keyframes hintDown{0%,100%{transform:translateY(0)}45%{transform:translateY(2.5px)}}
+}
+@media(prefers-reduced-motion:reduce){#scrollCue{transition:none}}
 </style><!-- Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1465,6 +1485,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button type="button"><small>Concept 06</small>The Echo</button>
  </div>
 </nav>
+<button id="scrollCue" type="button" aria-label="Scroll to the next frame" hidden>
+ <svg viewBox="0 0 14 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v12.6M2 9.3l5 5 5-5"/></svg>
+</button>
 </main>
 <script>const media={"theatre": "assets/theatre.jpg", "maker": "assets/maker.jpg", "crew": "assets/crew.jpg", "poster": "assets/poster.jpg", "tickets": "assets/tickets.jpg", "music": "assets/music.jpg", "passes": "assets/passes.jpg", "dawn": "assets/dawn.jpg", "inkdesk": "assets/inkdesk.jpg", "openleaf": "second/openleaf.jpg", "book": "second/book.jpg", "festival": "second/festival.jpg", "flight": "second/flight.jpg", "cast2": "second/cast2.jpg", "sea": "second/sea.jpg", "invite2": "second/invite2.jpg", "micNatural": "third/micNatural.jpg", "forum": "third/forum.jpg", "chairsNatural": "third/chairsNatural.jpg", "portraits": "third/portraits.jpg", "tableNatural": "third/tableNatural.jpg", "threshold": "fourth/threshold.jpg", "crewfour": "fourth/crewfour.jpg", "premiere": "fourth/premiere.jpg", "poster4": "fourth/poster4.jpg", "invitation": "fourth/invitation.jpg", "sleeve5": "fifth/sleeve5.jpg", "station5": "fifth/station5.jpg", "reel5": "fifth/reel5.jpg", "train5": "fifth/train5.jpg", "crew5": "fifth/crew5.jpg", "chair6": "sixth/chair6.jpg", "script6": "sixth/script6.jpg", "tell6": "sixth/tell6.jpg", "wave6": "sixth/wave6.jpg", "listen6": "sixth/listen6.jpg", "beach6": "sixth/beach6.jpg", "mark": "assets/mark.svg"}</script>
 <script>// The camera starts at column zero, row zero and travels one cell.
@@ -2571,6 +2594,7 @@ function startIdent(){
 }
 addEventListener('resize',sizeSignature)
 function cardFrames(position){
+ updateCue(position)
  const ramp=(a,b,n)=>{const u=clamp((n-a)/(b-a));return u*u*(3-2*u)}
  if(position>.015)loadGallery()
  const onCover=position<coverLength
@@ -2794,11 +2818,15 @@ function measure(){
   }))
  }
 }
+function reducedStops(){
+ const stills=[0,1.31,1.88,2.98,3.95,5.56,7.68,9.2,10.27,10.98,12.18,13.75,15.25,16.5,17.6,18.87,20.76,22.22,23.44,25.12,26.23,27.42,29.43,30.89,31.88,32.55,33.76,35.08,36.58,37.8,39.91,41.11,42.28,43.08,43.97,44.6,45.12,46.14,47.13,49.23,50.79,51.74,52.39,53.54,54.93,56.56,57.94,60.5,61.79,63.32,64.59,66.15,67.47,68.62,69.83,71.08,72.13,73.55,75.06,76.51,77.94,79.31,81.7,83.17,84.89,86.77,88.12,89.35,91.68,93.12,94.53,96.13,97.72,99.58,101.87,103.29,104.50,105.68,107.67,108.99,110.21,112.44,113.86,115.19,116.72,118.41,120.09,closingStart,endTime]
+ const points=[0,...stills.map(s=>s+coverLength+intervalLength*chapterStops.filter(n=>n<s).length),...chapterStops.map((n,i)=>n+coverLength+intervalLength*i+1.4)]
+ return points.sort((a,b)=>a-b)
+}
 function target(){
  let v=scrollY<=coverDistance?coverLength*clamp(scrollY/coverDistance):coverLength+(totalTime-coverLength)*clamp((scrollY-coverDistance)/scrollRange())
  if(!reduced)return v
- const stills=[0,1.31,1.88,2.98,3.95,5.56,7.68,9.2,10.27,10.98,12.18,13.75,15.25,16.5,17.6,18.87,20.76,22.22,23.44,25.12,26.23,27.42,29.43,30.89,31.88,32.55,33.76,35.08,36.58,37.8,39.91,41.11,42.28,43.08,43.97,44.6,45.12,46.14,47.13,49.23,50.79,51.74,52.39,53.54,54.93,56.56,57.94,60.5,61.79,63.32,64.59,66.15,67.47,68.62,69.83,71.08,72.13,73.55,75.06,76.51,77.94,79.31,81.7,83.17,84.89,86.77,88.12,89.35,91.68,93.12,94.53,96.13,97.72,99.58,101.87,103.29,104.50,105.68,107.67,108.99,110.21,112.44,113.86,115.19,116.72,118.41,120.09,closingStart,endTime]
- const points=[0,...stills.map(s=>s+coverLength+intervalLength*chapterStops.filter(n=>n<s).length),...chapterStops.map((n,i)=>n+coverLength+intervalLength*i+1.4)]
+ const points=reducedStops()
  return points.reduce((x,y)=>Math.abs(x-v)<Math.abs(y-v)?x:y)
 }
 function tick(now){
@@ -2871,7 +2899,10 @@ function settle(){
  if(index===prior&&Math.abs(stopY(stops[prior])-start)<coverDistance*.09)index+=dir
  else if(passedBehind>coverDistance*.24)index+=dir
  index=Math.max(0,Math.min(stops.length-1,index))
- const dest=stopY(stops[index]),distance=dest-from
+ glideTo(stopY(stops[index]))
+}
+function glideTo(dest){
+ const from=scrollY,distance=dest-from
  if(Math.abs(distance)<1.5)return
  const duration=260+Math.min(620,Math.abs(distance)/coverDistance*245)
  const begin=performance.now()
@@ -2933,6 +2964,37 @@ if(!reduced){
  addEventListener('scroll',afterCoast,passive)
  for(const name of ['pointerdown','keydown','touchcancel','pagehide'])addEventListener(name,cancelSettle,passive)
 }
+
+// Keep the cue off the film, and clear the closing signature on short screens.
+const scrollCue=$('#scrollCue')
+let cueTimer=0
+function updateCue(value){
+ const hide=(!held&&value<coverLength)||value>=totalTime-.002||(!reduced&&t>=encoreStart)
+ if(scrollCue.hidden!==hide)scrollCue.hidden=hide
+ if(hide)return
+ const closing=t>=closingStart
+ let beside=false
+ if(closing){
+  const bottomSpace=innerHeight-signature.getBoundingClientRect().bottom
+  beside=bottomSpace<parseFloat(getComputedStyle(scrollCue).bottom)+36
+ }
+ scrollCue.classList.toggle('besideSignature',beside)
+}
+function quietCue(){
+ scrollCue.classList.add('inMotion')
+ clearTimeout(cueTimer)
+ cueTimer=setTimeout(()=>scrollCue.classList.remove('inMotion'),420)
+}
+addEventListener('scroll',quietCue,{passive:true})
+scrollCue.addEventListener('click',()=>{
+ cancelSettle()
+ const path=reduced?reducedStops():stops
+ const next=path.find(v=>v>Math.max(position,target())+.003)
+ if(next===undefined)return
+ const dest=stopY(next)
+ if(reduced)window.scrollTo({top:dest,behavior:'instant'})
+ else glideTo(dest)
+})
 
 let width=innerWidth
 addEventListener('resize',()=>{if(width===innerWidth&&portrait&&('ontouchstart' in window||navigator.maxTouchPoints>0)){request();return}width=innerWidth;measure();request()})
