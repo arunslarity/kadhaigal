@@ -887,6 +887,42 @@ h1{font-size:14.7vw;top:70%}
  @keyframes hintDown{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 }
 @media(prefers-reduced-motion:reduce){#scrollCue{transition:none}}
+
+#chapterIndex{display:flex;gap:11px;align-items:center}
+#chapterIndex #musicToggle{
+ position:relative;display:grid;place-items:center;border-radius:50%;width:30px;height:30px;
+ background:rgba(19,19,20,.89);border:1px solid #ffffff38;backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);-webkit-tap-highlight-color:transparent;
+}
+#musicToggle:before{position:absolute;content:'';inset:-8px -6px}
+#musicToggle svg{width:16px;height:16px;overflow:visible;color:#96969a;transition:color .24s ease}
+#musicToggle path{stroke:currentColor;stroke-width:1.55;stroke-linecap:round;transform-origin:50% 50%}
+#musicToggle:is([data-state=waiting],[data-state=playing]) svg{color:#fff}
+@media(prefers-reduced-motion:no-preference){
+ #musicToggle:is([data-state=waiting],[data-state=playing]) .bar{animation:wave .82s ease-in-out infinite alternate}
+ #musicToggle .bar:nth-child(2){animation-delay:-.43s!important}
+ #musicToggle .bar:nth-child(3){animation-delay:-.2s!important}
+ #musicToggle .bar:nth-child(4){animation-delay:-.65s!important}
+ #musicToggle .bar:nth-child(5){animation-delay:-.32s!important}
+ @keyframes wave{from{transform:scaleY(.34)}to{transform:scaleY(1.12)}}
+}
+#edition,#edition2,#conversation .eyebrow,#answer .eyebrow,#type3 .eyebrow{right:calc(var(--x) + 130px)}
+@media(max-aspect-ratio:1/1){
+ #conversation .eyebrow{right:auto}
+}
+@media(max-width:510px){
+ #edition,#edition2{right:calc(var(--x) + 117px)}
+ #answer .eyebrow,#type3 .eyebrow{right:auto}
+}
+@media(max-width:410px),(max-width:510px) and (min-aspect-ratio:4/5){
+ #edition,#edition2{left:var(--x);right:auto;top:calc(var(--y) + 32px)}
+}
+@media(max-width:340px){
+ .coverMeta span{font-size:10px}
+ #chapterIndex{gap:10px}
+ #chapterIndex #indexToggle{width:55px}
+}
+#musicNote{position:absolute;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 20px));left:var(--x);font:450 11px/1.35 Inter,sans-serif;color:#696969;letter-spacing:-.015em;max-width:36vw}
 </style><!-- Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1469,7 +1505,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <path opacity="0.35" d="M20.8341 13.9165C17.5739 16.0635 14.8703 18.9261 12.9619 22.3453C13.28 18.0514 16.6197 14.5526 20.8341 13.9165Z" fill="currentColor"/>
 <path opacity="0.35" d="M30.5335 26.8754C30.3744 27.273 30.1359 27.6706 29.8973 27.9886C29.1022 29.2609 27.9094 30.3741 26.5576 31.0898C26.7167 30.7717 26.7962 30.4536 26.9552 30.2151C27.8299 28.7838 29.0226 27.591 30.5335 26.8754Z" fill="currentColor"/>
 <path d="M326 25Q324.35052 25 322.90033 24.374571Q321.45016 23.749142 320.35052 22.649485Q319.25085 21.549828 318.62543 20.099655Q318 18.649485 318 17Q318 15.350515 318.62543 13.900344Q319.25085 12.450172 320.35052 11.350515Q321.45016 10.250858 322.90033 9.6254292Q324.35052 9 326 9Q327.66324 9 329.1134 9.6254292Q330.56357 10.250858 331.66324 11.350515Q332.76288 12.450172 333.38144 13.900344Q334 15.350515 334 17Q334 18.649485 333.38144 20.099655Q332.76288 21.549828 331.66324 22.649485Q330.56357 23.749142 329.1134 24.374571Q327.66324 25 326 25ZM326 23.061855Q327.67697 23.061855 329.05154 22.243986Q330.42612 21.426117 331.24399 20.051546Q332.06186 18.676975 332.06186 17Q332.06186 15.323024 331.24399 13.948454Q330.42612 12.573883 329.05154 11.756014Q327.67697 10.938145 326 10.938145Q324.33676 10.938145 322.95532 11.756014Q321.57388 12.573883 320.75601 13.948454Q319.93814 15.323024 319.93814 17Q319.93814 18.676975 320.75601 20.051546Q321.57388 21.426117 322.95532 22.243986Q324.33676 23.061855 326 23.061855ZM327.70447 20.670103L325.90378 17.178694L327.69073 17.178694L329.51889 20.670103L327.70447 20.670103ZM323.18213 20.670103L323.18213 13.302406L326.92096 13.302406Q327.38831 13.302406 327.92441 13.556702Q328.46048 13.810997 328.8385 14.326461Q329.21649 14.841925 329.21649 15.639175Q329.21649 16.450172 328.82474 17.020618Q328.43298 17.591064 327.87628 17.879726Q327.31958 18.168385 326.811 18.168385L324.13058 18.168385L324.13058 16.945017L326.31616 16.945017Q326.65979 16.945017 327.03781 16.621994Q327.4158 16.298969 327.4158 15.639175Q327.4158 14.979382 327.03091 14.738832Q326.64606 14.498281 326.34363 14.498281L324.8316 14.498281L324.8316 20.670103L323.18213 20.670103Z" fill="currentColor"/></svg>
-  <div class="finalMeta">
+  <div class="finalMeta"><span id="musicNote" role="status"></span>
    <div class="coverMeta finalName"><strong>Kadhaigal</strong><i></i><span>Visual Identity Concepts</span></div>
    <div class="continue">Scroll to explore<svg viewBox="0 0 16 23" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 0V21M1 14L8 21L15 14"/></svg></div>
   </div>
@@ -1496,7 +1532,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="chapterName"><small>Concept 06</small><h2>The Echo</h2></div>
 </section>
 <nav id="chapterIndex" aria-label="Concept index">
- <button id="indexToggle" type="button" aria-expanded="false" aria-controls="indexList" aria-label="Concept index"><span id="indexLabel">Index</span>
+ <button id="musicToggle" type="button" aria-label="Play music" aria-pressed="false">
+ <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+  <path class="bar" d="M2 8v4"/><path class="bar" d="M6 5v10"/><path class="bar" d="M10 2v16"/><path class="bar" d="M14 6v8"/><path class="bar" d="M18 8v4"/>
+ </svg>
+</button>
+<button id="indexToggle" type="button" aria-expanded="false" aria-controls="indexList" aria-label="Concept index"><span id="indexLabel">Index</span>
   <svg viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45"><path d="m1 1.5 5 5 5-5"/></svg>
  </button>
  <div id="indexList" hidden>
@@ -3051,4 +3092,125 @@ if(location.hash==='#thanks')goToEnd()
 if(/^#concept-0[1-6]$/.test(location.hash))goToChapter(+location.hash.slice(-1)-1,true)
 startIdent()
 </script>
-</body></html>
+<input type="file" accept="audio/*" id="audioFile" hidden><script>;(()=>{
+ const toggle=document.querySelector('#musicToggle'),picker=document.querySelector('#audioFile')
+ const local=new URLSearchParams(location.search).has('local')
+ const preferenceKey='kadhaigal.music.v1'
+ let context,volume,source,file,wanted=false,loading=false
+ let muted=false
+ // A plain tap unlocks playback. Only an explicit choice changes the saved preference.
+ try{muted=localStorage.getItem(preferenceKey)==='muted'}catch{}
+ function remember(quiet){
+  muted=quiet
+  try{localStorage.setItem(preferenceKey,quiet?'muted':'on')}catch{}
+ }
+ const note=document.querySelector('#musicNote')
+ const info=local?'Choose audio on this device':''
+ note.textContent=info
+ function state(value,label){
+  toggle.dataset.state=value
+  toggle.setAttribute('aria-pressed',String(value==='playing'))
+  toggle.setAttribute('aria-label',label)
+  toggle.title=label
+ }
+ state('off',local?info:muted?'Unmute music':'Play music')
+ function setVolume(){
+  if(!volume)return
+  const now=context.currentTime
+  volume.gain.cancelScheduledValues(now)
+  volume.gain.setValueAtTime(volume.gain.value,now)
+  volume.gain.linearRampToValueAtTime(wanted ? .2 : 0,now+(wanted ? .56 : .18))
+ }
+ async function play(){
+  wanted=true
+  state('waiting','Cancel music')
+  try{
+   context??=new AudioContext()
+   await context.resume()
+   if(!wanted)return
+   if(!source&&!loading){
+    loading=true
+    const bytes=local?await file.arrayBuffer():await (await fetch('./journey-instrumental.m4a')).arrayBuffer()
+    const buffer=await context.decodeAudioData(bytes)
+    // Feather the two ends to avoid a click when the reverb tail loops.
+    if(!local){
+     const frames=Math.round(buffer.sampleRate*.06)
+     for(let ch=0;ch<buffer.numberOfChannels;ch++){
+      const data=buffer.getChannelData(ch)
+      for(let i=0;i<frames;i++){
+       const gain=.5-.5*Math.cos(Math.PI*i/frames)
+       data[i]*=gain
+       data[data.length-1-i]*=gain
+      }
+     }
+    }
+    volume=context.createGain()
+    volume.gain.value=0
+    volume.connect(context.destination)
+    source=context.createBufferSource()
+    source.buffer=buffer
+    source.loop=true
+    source.connect(volume)
+    source.start()
+    loading=false
+   }
+   if(wanted&&source){
+    setVolume()
+    state('playing','Mute music')
+    note.textContent=local?'Local audio preview':info
+   }
+  }catch{
+   wanted=loading=false
+   file=null
+   picker.value=''
+   state('off','Try music again')
+   note.textContent=local?'Choose another audio file':'Tap to retry music'
+  }
+ }
+ toggle.addEventListener('click',()=>{
+  if(!indexList.hidden)setIndex(false)
+  if(wanted){
+   remember(true)
+   wanted=false
+   setVolume()
+   state('off','Unmute music')
+   return
+  }
+  if(local&&!file){
+   context??=new AudioContext()
+   context.resume()
+   picker.click()
+  }else{
+   remember(false)
+   play()
+  }
+ })
+ picker.addEventListener('change',()=>{
+  file=picker.files[0]
+  if(file){remember(false);play()}
+ })
+ // A regular click covers mouse and keyboard. Mobile WebKit may omit
+ // clicks on artwork. Only accept a short tap, never a cancelled swipe.
+ function firstClick(event){
+  if(!event.isTrusted||toggle.contains(event.target)||event.target===picker)return
+  if(!muted&&!wanted&&!local)play()
+ }
+ document.addEventListener('click',firstClick,true)
+ let tap=null
+ document.addEventListener('pointerdown',e=>{
+  tap=e.pointerType==='touch'&&e.isPrimary&&!e.target.closest('button,input,a')?e:null
+ },true)
+ document.addEventListener('pointercancel',()=>{tap=null},true)
+ document.addEventListener('pointerup',e=>{
+  const start=tap
+  tap=null
+  if(!start||e.pointerId!==start.pointerId||e.timeStamp-start.timeStamp>600)return
+  if(Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<10)firstClick(e)
+ },true)
+ document.addEventListener('visibilitychange',()=>{
+  if(!context)return
+  if(document.hidden)context.suspend()
+  else if(wanted)context.resume()
+ })
+})()
+</script></body></html>
