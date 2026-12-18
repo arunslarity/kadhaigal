@@ -860,32 +860,25 @@ h1{font-size:14.7vw;top:70%}
  appearance:none;position:absolute;bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 7px));
  left:50%;margin-left:-22px;width:44px;height:44px;padding:0;border:0;
  background:none;color:white;mix-blend-mode:difference;z-index:8;
- opacity:.72;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
- transition:opacity .36s ease;
+ opacity:.56;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:opacity .42s ease;
 }
 #scrollCue svg{width:14px;height:16px;margin:auto}
-#scrollCue .cueEdge{opacity:0}
+#scrollCue.onWhite{color:#000;mix-blend-mode:normal}
 #scrollCue:focus-visible{outline:1px solid currentColor;outline-offset:-5px;border-radius:50%;opacity:1}
-#scrollCue.inMotion:not(:focus-visible){opacity:0;pointer-events:none;transition-duration:.12s}
+#scrollCue.inMotion{opacity:0;pointer-events:none;transition-duration:.1s}
 #scrollCue.besideSignature{left:auto;margin-left:0;right:var(--x)}
-@media(hover:hover){#scrollCue:hover{opacity:1}}
-/* Keep the cue above mobile browser chrome. Use two inks on photographs
-   so contrast does not depend on blending with composited scene layers. */
+@media(hover:hover){#scrollCue:not(.inMotion):hover{opacity:.85}}
+/* Keep the cue clear of the phone's bottom toolbar. */
 @media (any-pointer:coarse),(max-width:700px){
  #scrollCue{
   bottom:max(10px,env(safe-area-inset-bottom,0px));
   bottom:max(10px,env(safe-area-inset-bottom,0px),calc(100% - 100dvh + 10px));
-  mix-blend-mode:normal;opacity:.86;
  }
- #scrollCue svg{stroke-width:1.6}
- #scrollCue .cueEdge{opacity:.62}
- #scrollCue.onWhite{color:#161616}
- #scrollCue.onWhite .cueEdge{opacity:0}
- #scrollCue.inMotion:not(:focus-visible){opacity:.44}
 }
 @media(prefers-reduced-motion:no-preference){
- #scrollCue:not(.inMotion) svg{animation:hintDown 1.2s cubic-bezier(.45,0,.3,1) .38s 1}
- @keyframes hintDown{0%,100%{transform:translateY(0)}45%{transform:translateY(2.5px)}}
+ #scrollCue:not(.inMotion) svg{animation:hintDown 1.15s cubic-bezier(.45,0,.3,1) .22s 1}
+ @keyframes hintDown{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
 }
 @media(prefers-reduced-motion:reduce){#scrollCue{transition:none}}
 </style><!-- Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
@@ -1502,7 +1495,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </nav>
 <button id="scrollCue" type="button" aria-label="Scroll to the next frame" hidden>
  <svg viewBox="0 0 14 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-  <path class="cueEdge" d="M7 1.5v12.6M2 9.3l5 5 5-5" stroke="#111" stroke-width="3"/>
   <path d="M7 1.5v12.6M2 9.3l5 5 5-5"/>
  </svg>
 </button>
